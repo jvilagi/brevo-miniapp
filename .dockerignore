@@ -1,0 +1,22 @@
+# No incloure secrets al context de compilació
+.env
+.env.*
+.secrets
+secrets
+**/.env
+**/.env.*
+**/.secrets
+**/secrets
+**/*.pem
+**/*.key
+**/*.p12
+diagnostics/private
+
+.git
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/*.log
+**/.DS_Store
