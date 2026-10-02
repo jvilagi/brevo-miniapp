@@ -1,7 +1,8 @@
 # Arquitectura de Brevo MiniApp
 
-Proposta presentada i acceptada el 2026-10-01. Encara pendent de validar
-amb les respostes reals dels dos comptes.
+Proposta presentada i acceptada el 2026-10-01. La primera validació amb
+les respostes reals dels dos comptes es va fer el mateix dia; vegeu
+[`brevo-api-validation.md`](brevo-api-validation.md).
 
 ## Producte i interfície
 
@@ -14,8 +15,9 @@ i un gràfic dels sis dies anteriors més avui, marcat com a dia en curs.
 El gràfic serà SVG amb selecció de mètrica, lectura tàctil i alternativa
 accessible en text.
 
-Les indicacions de disseny d'en Jordi estan pendents: cal demanar-les
-abans de crear wireframes o implementar la interfície.
+En Jordi ha aprovat la tasca de disseny (GPT-6.1 Sol / High) i ha indicat
+utilitzar la paleta de Brevo. La primera interfície és clara, mobile-first
+i està implementada; criteris i verificació a [`design.md`](design.md).
 
 ## Stack i límits
 
@@ -33,6 +35,38 @@ abans de crear wireframes o implementar la interfície.
   espais segurs i service worker només per a recursos estàtics.
 - Respostes autenticades excloses de memòria cau persistent al navegador.
 
+## Base executable implementada
+
+S'ha inicialitzat un monorepo npm amb els tres paquets, dependències
+fixades i `package-lock.json`. React consulta sessió i comptes del backend.
+En desenvolupament Vite usa el port 5174 i
+redirigeix `/api` al backend local del port 3000; el servidor compilat
+serveix conjuntament HTML, recursos i API.
+
+Hi ha 27 proves d'accés privat, sessions, límits d'intents, errors públics,
+fitxers privats, memòria cau HTTP i de dades, configuració, quotes,
+mètriques desconegudes, períodes i errors parcials. Les sessions i
+consultes Brevo ja estan connectades; el recorregut autenticat s'ha
+verificat amb els dos comptes reals. Hi ha 4 proves de presentació i la
+interfície s'ha comprovat en Chrome mòbil/escriptori amb dades sintètiques.
+Manifest, icones i worker només estàtic implementats. Offline, represa,
+logout i actualització acceptada verificats amb Chrome, sense cache de
+dades privades. Safari/iPhone real continua pendent.
+
+El carregador llegeix `accounts.env` i `auth.env` fora del checkout,
+amb permisos restringits. `npm run setup:auth` prepara hash scrypt i
+secret de sessió sense exposar la contrasenya. En Jordi ja ha configurat
+la contrasenya personal i la interfície d'accés ja està implementada.
+Les sessions viuen en memòria i es revoquen en reiniciar, amb caducitat
+de set dies; la cookie és HttpOnly, SameSite Strict i Secure a producció.
+Els POST d'accés validen origen i capçalera pròpia. El backend no confia
+en capçaleres proxy fins que es defineixi la topologia de desplegament.
+
+La cache dura 60 segons. En error, cada secció independent pot conservar
+dades antigues fins a 15 minuts, amb estat i timestamp original; després
+retorna `null`. No es desen respostes Brevo completes. Vegeu els límits
+concrets i els endpoints a [`../apps/api/README.md`](../apps/api/README.md).
+
 ## Fonts Brevo verificades en documentació
 
 Base: `https://api.brevo.com`.
@@ -42,6 +76,7 @@ Base: `https://api.brevo.com`.
 | `GET /v3/account` | Plans i crèdits | https://developers.brevo.com/reference/get-account |
 | `GET /v3/smtp/statistics/reports` | Estadístiques transaccionals diàries | https://developers.brevo.com/reference/get-smtp-report |
 | `GET /v3/smtp/statistics/aggregatedReport` | Totals d'un període | https://developers.brevo.com/reference/get-aggregated-smtp-report |
+| `GET /v3/emailCampaigns` | Nombre de campanyes filtrades per data d'enviament; font separada | https://developers.brevo.com/reference/get-email-campaigns |
 
 Els informes SMTP són transaccionals. No permeten assumir que s'ha
 comptabilitzat tot el consum d'un compte que també envia campanyes.
@@ -51,17 +86,32 @@ el règim efectiu de cada compte; no assumir una suma de saldos.
 
 Font: https://help.brevo.com/hc/en-us/articles/4409354969746-Customize-your-plan-with-add-ons
 
-## Validació obligatòria abans dels càlculs
+## Validació dels càlculs
 
-1. Consultar els dos comptes, només amb peticions de lectura.
-2. Interpretar `plan`, `credits`, `creditsType` i `planVerticals` segons
-   les respostes reals i la documentació; no exposar la resposta completa.
-3. Distingir quota del pla, consum d'avui i saldo disponible.
-4. Comprovar si cada compte utilitza SMTP, campanyes o tots dos canals.
-5. Validar `requests` abans d'etiquetar-lo com a enviaments o emprar-lo
-   com a denominador del percentatge d'entrega.
-6. Comprovar el fus horari dels informes i el reinici efectiu de la quota.
-7. Contrastar els resultats amb la informació mostrada al compte Brevo.
+Fet el 2026-10-01:
+
+1. Els dos comptes s'han consultat només amb peticions `GET`.
+2. `plan`, `credits`, `creditsType` i `planVerticals` s'han inspeccionat
+   sense desar ni exposar les respostes completes.
+3. S'han distingit dos règims: saldo prepagament al Compte 1 i quota
+   diària Free al Compte 2.
+4. No hi ha campanyes enviades al període observat; les dades trobades
+   als informes SMTP són transaccionals.
+5. `requests` es presentarà com a sol·licituds d'enviament transaccionals,
+   no com a entregues ni com a persones.
+6. Els saldos i el consum s'han contrastat amb la interfície dels dos
+   comptes. El Compte 1 consumeix un crèdit prepagament per enviament; al
+   Compte 2, el saldo retornat encaixa amb la quota Free restant.
+7. La interfície dels dos comptes mostra GMT+2 i en Jordi confirma que la
+   quota diària es reinicia a les 00:00 en aquest fus horari.
+
+La discrepància del Compte 1 ha quedat resolta amb en Jordi: ara els
+enviaments consumeixen crèdits prepagament, que substitueixen els 300
+gratuïts. Es mantindrà el règim actual fins a esgotar el saldo. Després,
+el règim esperat és Free amb 300 enviaments diaris; aquesta transició
+encara no s'ha observat. El backend haurà de detectar el pla i el saldo
+retornats per Brevo en cada actualització, sense activar la quota Free
+només perquè el saldo prepagament arribi a zero.
 
 Cada dada pública indicarà període, origen i actualització. Una mètrica
 absent o amb significat no verificat és desconeguda, no zero.
@@ -81,6 +131,16 @@ Els totals únics de set dies s'obtindran de l'informe agregat del període,
 no sumant valors únics diaris. Un dia absent no es convertirà en zero
 abans de comprovar el comportament real de l'API.
 
+La validació real confirma que l'API omet dies sense activitat. Per a les
+mètriques additives (`requests`, `delivered`, obertures totals, clics
+totals, rebots i bloquejos), el backend podrà completar els dies absents
+amb zero després de reconciliar-los amb l'informe agregat del mateix
+interval. Aquesta regla no s'aplica als valors únics.
+
+Cal consultar amb `startDate` i `endDate` explícits. En la prova real,
+`days=1` va incloure ahir i avui i `days=7` va incloure vuit dates, en
+conflicte amb la descripció documental.
+
 No s'ha acreditat que els informes agregats exposin els destinataris
 rastrejables o l'estimació exacta d'obertures de la interfície Brevo.
 `uniqueOpens` no és suficient per reproduir aquesta estimació. Si no es
@@ -89,21 +149,35 @@ amb el nom correcte.
 
 Font: https://help.brevo.com/hc/en-us/articles/208858829-Review-your-transactional-email-reports
 
-## Desplegament proposat
+## Desplegament implementat
 
 Un servei Node en Docker Compose connectat a la xarxa externa `web`.
 Serveix els arxius compilats de Vite i l'API. Caddy fa de proxy; l'entrada
 pública reutilitza el Cloudflare Tunnel existent. No cal instal·lar Node
 directament al sistema host.
 
-Carpeta prevista: `/opt/docker/projects/brevo-miniapp/`, amb checkout a
-`src/` i secrets de producció fora de `src/`. El domini públic encara
-no està decidit. Les versions de runtime i dependències s'han de fixar
-durant la implementació i mantenir-les amb suport de seguretat.
+Carpeta: `/opt/docker/projects/brevo-miniapp/`, versions identificades
+sota `releases/`, enllaç `src` a la versió activa i secrets a `private/`,
+fora del codi i de la imatge. Docker multi-stage amb Node 24 fixat per
+digest; runtime verificat 24.21.0, usuari 1000, sistema de fitxers de
+només lectura, sense ports publicats, límits de memòria/CPU i healthcheck.
+Caddy carrega el fitxer propi `caddy/site.conf` mitjançant l'import
+existent; no s'han reiniciat els altres serveis ni modificat DNS.
+Cloudflare termina HTTPS i el túnel arriba a Caddy per la xarxa `web`.
+Interfície i API al mateix origen `https://brevo.jordi-lab.com`, verificat
+el 2026-10-01. Caddy i API serveixen capçaleres de seguretat, inclosa CSP.
+Cap API ni sessió s'ha de cachejar a Cloudflare o al service worker.
+Operació i versions: [`../deploy/README.md`](../deploy/README.md).
 
-## Verificació prevista
+No es confia en `X-Forwarded-For`: els usuaris darrere Caddy comparteixen
+el límit d'intents del proxy. És adequat per a aquest accés personal;
+canviar-ho exigeix definir explícitament proxies de confiança.
 
-Proves de càlculs i casos desconeguts, aïllament de secrets, errors parcials,
-comportament mòbil amb WebKit i instal·lació standalone en iPhone real.
-La comprovació de la PWA ha d'incloure desconnexió, represa i actualització
-del service worker.
+## Verificació
+
+31 proves de càlculs, accés i presentació, comprovació de tipus, aïllament
+de secrets, errors parcials i compilació. Proves Chrome de UI i PWA
+amb dades sintètiques. HTTPS públic comprovat amb worker, offline i
+represa; lectura real dels dos comptes des del contenidor de producció.
+Pendent: Safari/WebKit, instal·lació standalone a l'iPhone real i accés
+personal amb la contrasenya d'en Jordi al domini públic.

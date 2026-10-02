@@ -7,6 +7,12 @@ secrets
 **/.env.*
 **/.secrets
 **/secrets
+**/private
+**/accounts.env
+**/auth.env
+**/runtime.env
+**/compose.env
+sources
 **/*.pem
 **/*.key
 **/*.p12

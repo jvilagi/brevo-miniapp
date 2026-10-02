@@ -7,7 +7,11 @@
   el seu OK. No tornis a demanar autorització per continuar la mateixa
   tasca ja aprovada.
 - Abans de dissenyar la interfície, demana a en Jordi les seves indicacions
-  de disseny. Aquestes encara estan pendents.
+  de disseny. Indicació actual confirmada: utilitzar la paleta de colors
+  de Brevo. Versió local ajustada a les captures de l'aplicació Brevo,
+  amb logotip oficial, menta i violeta; vegeu `docs/design.md`.
+  Els recursos de marca són de tercers: cal verificar-ne els permisos
+  abans de publicar el repositori. Canvis visuals desplegats el 2026-10-01.
 - Comunica't en català, amb explicacions clares i no tècniques quan sigui possible.
 - Abans de lliurar qualsevol resposta final, reprodueix un avís sonor.
   A macOS es pot utilitzar `afplay /System/Library/Sounds/Glass.aiff`.
@@ -42,7 +46,7 @@ estadístiques i un gràfic dels últims set dies.
 - Base proposada: React, TypeScript i Vite; backend Node.js 24 LTS i Fastify.
 - Mateix origen HTTPS per a interfície i API; memòria cau breu al servidor.
 - El service worker només desa recursos estàtics, no respostes autenticades.
-- Desplegament previst a `macmini`, mitjançant Docker Compose,
+- Desplegat a `macmini`, mitjançant Docker Compose,
   xarxa Docker `web`, Caddy i Cloudflare Tunnel existents.
 - Mantén README i documentació alineats amb l'estat real; no documentis
   funcionalitats, scripts, proves o desplegaments com a disponibles si
