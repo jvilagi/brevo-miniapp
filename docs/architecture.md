@@ -248,7 +248,7 @@ absent o amb significat no verificat és desconeguda, no zero.
 
 ## Mètriques i límits semàntics
 
-Previsió mensual/diària implementada localment el 2026-10-31, no desplegada:
+Previsió mensual/diària publicada i desplegada el 2026-10-31 des de `12361a0`:
 `balanceForecast` separat de `prepaidForecast`. Dues lectures GET en cache,
 informe diari i agregat dels set dies anteriors complets, sense avui parcial.
 Dies absents només zero quan l'agregat reconcilia; suma de requests diaris

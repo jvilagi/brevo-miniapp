@@ -589,7 +589,7 @@ Documentació oficial de plans, prepagament i informes SMTP consultada.
 La previsió existent només cobria prepagament; mensual i diari no disposaven
 de projecció. Les referències reals ja són automàtiques; no s'han modificat.
 
-Implementada localment projecció `balanceForecast` mensual i diària amb
+Implementada projecció `balanceForecast` mensual i diària amb
 set dies complets SMTP reconciliats amb l'agregat; mitjana setmanal i diària,
 renovació reportada i font condicional explícita. No s'afegeix la reserva
 al saldo mensual ni es resta SMTP del saldo real. Absències, dades antigues,
@@ -603,5 +603,47 @@ data mensual, renovació anterior, resum diari, amplades 320–1280, sessions,
 offline i actualització controlada. Captura mòbil revisada. Projeccions
 comprovades també amb GET reals des del Mac, sense escriure estat privat.
 
-Encara no publicat ni desplegat. No s'han canviat secrets, configuració,
-historial de producció ni notificacions. Safari/iPhone real pendent.
+### Publicació i desplegament verificats
+
+Publicat el commit `12361a0` només a `main`, amb autoria noreply i arrel
+pública separada. Clonació nova amb 103 fitxers i 501 objectes revisats
+sense coincidències amb secrets coneguts ni patrons privats examinats.
+Revisió dirigida, no una auditoria externa. Paquet del commit net amb
+118 entrades públiques i SHA-256 verificat abans d'extreure.
+
+102 proves repetides a Linux, tipus, compilació i límits de secrets superats
+sense secrets ni xarxa externa. Candidata amb configuració actual i còpia
+de recuperació readonly, i persistència sintètica separada. La validació
+operativa temporal es va corregir abans de l'activació; cap canvi addicional
+al codi del producte ni notificació de prova durant aquesta correcció.
+
+Activada la versió `20261031t172826z-a61ef27b`, contenidor saludable.
+Fingerprint dels comptes, metadades, llindars, claus, hash de contrasenya,
+secret de sessió, canals i pressupost preservat. Push i gate global actius;
+correu desactivat. Runtime i altres fitxers privats estàtics intactes;
+només tag Compose i enllaç de release canviats. El monitor continua escrivint
+revisions, incidents i mostres normals: no es confonen amb canvis d'ajustos.
+Còpia de recuperació, release i imatge anteriors conservats. El reinici
+revoca sessions, no canvia la contrasenya. Caddy, DNS i altres serveis intactes.
+
+GET real des de la nova imatge: fonts fresques, previsió mensual amb data
+i renovació, resum diari sense data d'esgotament permanent i font SMTP
+explícita. Verificació sense login públic, sense writer d'historial al
+procés de prova ni cap emissor d'avisos. Els resultats privats no es publiquen.
+Safari/iPhone real pendent de comprovar la nova interfície i actualització.
+
+HTTPS verificat: HTML, JavaScript, CSS, worker i recursos idèntics al build;
+13 endpoints privats sense sessió `401` i `no-store`. Chrome mòbil comprova
+entrada, manifest, icones, offline estàtic, represa i `/?recovery=1`.
+Temporals operatius retirats. Per veure la nova previsió a una PWA amb la
+versió anterior cal acceptar «Actualitza l'app»; no es força l'actualització
+ni s'eliminen dades del navegador.
+
+Durant la construcció, npm ha notificat 7 avisos de dependències: 1 alt
+a Vite (eina de desenvolupament absent a la imatge runtime), 5 moderats i
+1 baix. La instal·lació de producció n'ha notificat 6 (5 moderats i 1 baix).
+Versions preservades; queda pendent revisar/actualitzar les dependències
+en una tasca específica, no s'ha executat `npm audit fix` ni s'ha garantit
+absència d'explotabilitat. Vegeu els avisos oficials de
+[Vite](https://github.com/vitejs/vite/security/advisories) i
+[Fastify](https://github.com/fastify/fastify/security/advisories).
