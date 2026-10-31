@@ -1,4 +1,4 @@
-import { activeBalance, type DataSection, type PlanReference, type PrepaidForecast, type Quota, type SmtpMetric } from '@brevo-miniapp/contracts';
+import { activeBalance, type BalanceForecast, type DataSection, type PlanReference, type PrepaidForecast, type Quota, type SmtpMetric } from '@brevo-miniapp/contracts';
 
 export const number = (value: number | null | undefined) => value === null || value === undefined ? '—' : new Intl.NumberFormat('ca-ES').format(value);
 export function elapsedLabel(since: number, now: number) {
@@ -53,6 +53,16 @@ export function sectionStatus(section: DataSection<unknown>, locallyStale = fals
   if (section.status === 'unavailable') return 'No disponible';
   if (section.status === 'stale' || locallyStale) return 'Dada antiga';
   return null;
+}
+export function balanceForecastLabel(forecast: BalanceForecast | undefined, fresh: boolean) {
+  if (!fresh || !forecast || forecast.status === 'unavailable') return 'No disponible';
+  if (forecast.status === 'exhausted') return forecast.basis === 'daily' ? 'Quota diària esgotada' : 'Saldo del pla esgotat';
+  if (forecast.status === 'no-consumption') return 'Sense consum SMTP la setmana anterior per estimar';
+  if (forecast.status === 'daily-risk') return 'Risc d’esgotar la quota d’avui';
+  if (forecast.status === 'daily-sufficient') return 'La quota d’avui cobriria el ritme habitual';
+  const label = (date: string) => new Intl.DateTimeFormat('ca-ES', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+  if (forecast.status === 'renews-first') return `La renovació arribaria abans · ${label(forecast.renewalDate!)}`;
+  return forecast.estimatedDate ? `Cap al ${label(forecast.estimatedDate)}` : 'No disponible';
 }
 
 // Buits = interrupcions; mai interpolar una mètrica desconeguda com a zero.

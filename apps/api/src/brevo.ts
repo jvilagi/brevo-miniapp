@@ -5,6 +5,7 @@ import { normalizeQuota, normalizeSmtpMetrics, sevenDayPeriod } from './normaliz
 import type { AccountConfig } from './private-config.js';
 import { createHash } from 'node:crypto';
 import type { PrepaidHistory } from './prepaid-history.js';
+import { balanceForecast, forecastPeriod } from './balance-forecast.js';
 
 type JsonObject = Record<string, unknown>;
 function object(value: unknown): JsonObject {
@@ -156,7 +157,30 @@ export class AccountsService {
     ]);
     let daily: DataSection<DailyReport> = rawDaily;
     if (rawDaily.data && totals.status === 'fresh' && totals.data) daily = { ...rawDaily, data: reconcileDaily(rawDaily.data, totals.data) };
+    let forecast;
+    if (quota.data?.regime === 'free' || quota.data?.regime === 'subscription') {
+      const previous = forecastPeriod(now, this.timezone);
+      const previousQuery = { startDate: previous.startDate, endDate: previous.endDate };
+      const previousKey = `${this.namespace(account)}:${previous.startDate}:${previous.endDate}:forecast`;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const reads = Promise.all([
+        this.cache.get(previousKey + ':daily', async () => ({ days: dailyReport(await request('/v3/smtp/statistics/reports', previousQuery), previous).days.map(day => ({ ...day, currentDay: false })) })),
+        this.cache.get(previousKey + ':total', async () => metrics(await request('/v3/smtp/statistics/aggregatedReport', previousQuery))),
+      ]);
+      const readings = await Promise.race([reads, new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 4000); })]);
+      clearTimeout(timer);
+      const missing = { status: 'unavailable' as const, data: null, updatedAt: null, error: 'BREVO_UNAVAILABLE' as const };
+      const history = readings?.[0] ?? missing, aggregate = readings?.[1] ?? missing;
+      let complete: DataSection<DailyReport> = { ...history, status: 'unavailable', data: null };
+      if (history.data && aggregate.status === 'fresh' && aggregate.data?.requests !== null && aggregate.data) {
+        const reconciled = reconcileDaily(history.data, aggregate.data);
+        if (reconciled.days.every(day => day.metrics.requests !== null) &&
+          reconciled.days.reduce((sum, day) => sum + day.metrics.requests!, 0) === aggregate.data.requests) complete = { ...history, data: reconciled };
+      }
+      forecast = balanceForecast(quota, complete, todayMetrics, new Date(this.now()), this.timezone);
+    }
     return { id: account.id, name: account.name, source: 'brevo', quota,
+      ...(forecast ? { balanceForecast: forecast } : {}),
       ...(this.history ? { prepaidForecast: this.history.forecast(this.namespace(account), quota) } : {}),
       smtp: { source: 'smtp', period, today: { period: today, report: todayMetrics }, totals, daily },
       marketing: { source: 'marketing', period, campaigns },

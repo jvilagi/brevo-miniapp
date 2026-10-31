@@ -1,6 +1,6 @@
 # Estat del projecte
 
-Actualització: 2026-10-22, Europe/Madrid.
+Actualització: 2026-10-31, Europe/Madrid.
 
 ## Implementat
 
@@ -35,7 +35,7 @@ Exclusions de secrets reforçades per a Git, Docker i empaquetat.
 
 ## Verificació i pendents
 
-94 proves, tipus, compilació i separació de secrets. Proves Chrome amb
+102 proves, tipus, compilació i separació de secrets. Proves Chrome amb
 dades sintètiques: amplades 320–1280, accés, errors, gràfic, logout,
 offline, represa i canvi de versió. Passos de configuració privada
 comprovats sense sobreescriure fitxers existents.
@@ -579,3 +579,29 @@ Caddy, DNS i altres aplicacions intactes. Temporals de verificació retirats.
 Acceptació del servei push no acredita per si sola aparició ni lectura;
 l'entrega també depèn de la connexió, els permisos i els ajustos del dispositiu.
 Sense prova real de correu ni regressió completa de Safari/iPhone.
+
+## Revisió de càlculs i previsió mensual/diària
+
+2026-10-31: revisió i implementació aprovades amb GPT-6.1 Sol / High.
+GET actual dels dos comptes i lectura readonly de metadades/historial al
+servidor, sense payloads complets, secrets o dades privades a la documentació.
+Documentació oficial de plans, prepagament i informes SMTP consultada.
+La previsió existent només cobria prepagament; mensual i diari no disposaven
+de projecció. Les referències reals ja són automàtiques; no s'han modificat.
+
+Implementada localment projecció `balanceForecast` mensual i diària amb
+set dies complets SMTP reconciliats amb l'agregat; mitjana setmanal i diària,
+renovació reportada i font condicional explícita. No s'afegeix la reserva
+al saldo mensual ni es resta SMTP del saldo real. Absències, dades antigues,
+errors o incoherències no creen zeros ni dates fictícies. És una mitjana
+setmanal, no un perfil garantit per dia de setmana. Prepagament i avisos
+existents preservats: cap nova push ni correu de prova.
+
+102 proves (80 API + 22 web), tipus, compilació i separació de secrets
+superats localment. Chrome UI/PWA/arrencada verificats amb dades sintètiques:
+data mensual, renovació anterior, resum diari, amplades 320–1280, sessions,
+offline i actualització controlada. Captura mòbil revisada. Projeccions
+comprovades també amb GET reals des del Mac, sense escriure estat privat.
+
+Encara no publicat ni desplegat. No s'han canviat secrets, configuració,
+historial de producció ni notificacions. Safari/iPhone real pendent.

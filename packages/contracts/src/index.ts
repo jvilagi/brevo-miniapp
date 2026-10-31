@@ -10,7 +10,7 @@ export interface ApiError {
 export type Quota =
   | { regime: 'prepaid'; available: number; dailyLimit: null }
   | { regime: 'free'; available: number; dailyLimit: 300 }
-  | { regime: 'subscription'; available: number; dailyLimit: null; prepaidAvailable: number | null }
+  | { regime: 'subscription'; available: number; dailyLimit: null; prepaidAvailable: number | null; renewalDate?: string }
   | { regime: 'unknown'; available: null; dailyLimit: null };
 
 // Selecció de saldo per a presentació i avisos; mai modifica els imports del proveïdor.
@@ -25,6 +25,13 @@ export interface PrepaidForecast {
   status: 'estimated' | 'collecting' | 'no-consumption' | 'out-of-range' | 'exhausted' | 'unavailable' | 'not-applicable';
   estimatedAt: string | null; averagePerDay: number | null; observationDays: number;
   updatedAt: string | null;
+}
+export interface BalanceForecast {
+  status: 'estimated' | 'renews-first' | 'daily-risk' | 'daily-sufficient' | 'exhausted' | 'no-consumption' | 'unavailable';
+  basis: 'monthly' | 'daily'; source: 'smtp-requests';
+  estimatedDate: string | null; renewalDate: string | null;
+  averagePerDay: number | null; averagePerWeek: number | null;
+  startDate: string; endDate: string; updatedAt: string | null;
 }
 
 export const smtpMetrics = [
@@ -60,6 +67,7 @@ export interface AccountSnapshot {
   source: 'brevo';
   quota: DataSection<Quota>;
   prepaidForecast?: PrepaidForecast;
+  balanceForecast?: BalanceForecast;
   smtp: {
     source: 'smtp';
     period: ReportPeriod;

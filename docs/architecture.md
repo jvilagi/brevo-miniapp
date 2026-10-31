@@ -45,12 +45,12 @@ En desenvolupament Vite usa el port 5174 i
 redirigeix `/api` al backend local del port 3000; el servidor compilat
 serveix conjuntament HTML, recursos i API.
 
-Hi ha 73 proves de backend: accés privat, sessions, canvi persistent de contrasenya,
+Hi ha 80 proves de backend: accés privat, sessions, canvi persistent de contrasenya,
 límit d'intents, errors públics,
 fitxers privats, memòria cau HTTP i de dades, configuració, quotes,
 mètriques desconegudes, períodes i errors parcials. Les sessions i
 consultes Brevo ja estan connectades; el recorregut autenticat s'ha
-verificat amb els dos comptes reals. Hi ha 21 proves de peticions/presentació/worker i la
+verificat amb els dos comptes reals. Hi ha 22 proves de peticions/presentació/worker i la
 interfície s'ha comprovat en Chrome mòbil/escriptori amb dades sintètiques.
 Manifest, icones i worker només estàtic implementats. Offline, represa,
 logout i actualització acceptada verificats amb Chrome, sense cache de
@@ -248,6 +248,22 @@ absent o amb significat no verificat és desconeguda, no zero.
 
 ## Mètriques i límits semàntics
 
+Previsió mensual/diària implementada localment el 2026-10-31, no desplegada:
+`balanceForecast` separat de `prepaidForecast`. Dues lectures GET en cache,
+informe diari i agregat dels set dies anteriors complets, sense avui parcial.
+Dies absents només zero quan l'agregat reconcilia; suma de requests diaris
+igual al total requerida. Límit addicional de quatre segons per a la
+previsió; no modifica el monitor ni la freqüència de quotes.
+
+Projecció condicional al ritme SMTP (setmana / 7), no a tot el consum de
+crèdits. Mensual: saldo del pla dividit pel ritme i data orientativa
+arrodonida al dia; si la renovació reportada arriba abans, no es promet
+esgotament després d'aquell cicle. El mateix dia es manté com a risc perquè
+no es coneix l'hora. Diari: compara consum addicional esperat (mitjana
+diària menys requests d'avui, mínim zero) amb saldo API, sense recalcular-lo
+ni inventar una hora de reinici. Incertesa, font i període visibles.
+Els avisos existents no es basen en aquesta projecció SMTP.
+
 Els informes documentats inclouen `requests`, `delivered`, `opens`,
 `uniqueOpens`, `clicks`, `uniqueClicks`, `hardBounces`, `softBounces`,
 `blocked`, `spamReports`, `invalid` i `unsubscribed`.
@@ -307,7 +323,7 @@ canviar-ho exigeix definir explícitament proxies de confiança.
 
 ## Verificació
 
-94 proves de càlculs, accés, configuració, avisos, previsió, peticions, presentació i worker; comprovació de tipus, aïllament
+102 proves de càlculs, accés, configuració, avisos, previsió, peticions, presentació i worker; comprovació de tipus, aïllament
 de secrets, errors parcials i compilació. Proves Chrome de UI i PWA
 amb dades sintètiques, inclosa l'arrencada amb sessió bloquejada. HTTPS públic comprovat amb worker, offline i
 represa; lectura real dels dos comptes des del contenidor de producció.

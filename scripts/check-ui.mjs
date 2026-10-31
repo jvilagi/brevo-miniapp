@@ -59,7 +59,14 @@ async function verify(browserType, label, executablePath) {
       Date.now = () => realNow() + window.__testNowOffset;
     });
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(base); await page.getByRole('heading', { name: 'Benvingut' }).waitFor();
+    await page.goto(base);
+    try { await page.getByRole('heading', { name: 'Benvingut' }).waitFor(); }
+    catch (failure) {
+      console.error(JSON.stringify({ startupErrors: errors, body: await page.locator('body').innerText(),
+        visibility: await page.evaluate(() => document.visibilityState) }));
+      await page.screenshot({ path: join(directory, `${label}-startup-failure.png`), fullPage: true });
+      throw failure;
+    }
     await page.waitForFunction(() => [...document.querySelectorAll('.brand-symbol')].every((image) => image.complete && image.naturalWidth > 0));
     assert.equal(await page.locator('.brand-symbol[src="/brand/miniapp-mark.svg"]').count(), 1);
     assert.equal(await page.locator('.brand-name').innerText(), 'MiniApp\nper a Brevo');
@@ -245,11 +252,14 @@ async function verify(browserType, label, executablePath) {
     let balanceStatus = 'fresh';
     let declaredPlan = 'auto';
     let forecastFixture;
+    let monthlyProjectionStatus = 'estimated';
     await page.route('**/api/accounts', async route => {
       const monthly = structuredClone(fixture);
       monthly.accounts[0].quota = { ...section(balanceFixture), status: balanceStatus };
       monthly.accounts[0].reference = { kind: declaredPlan, allowance: null, renewalDay: null };
       monthly.accounts[0].prepaidForecast = forecastFixture;
+      monthly.accounts[0].balanceForecast = { status: monthlyProjectionStatus, basis: 'monthly', source: 'smtp-requests', estimatedDate: '2026-10-23', renewalDate: '2026-11-01', averagePerDay: 100, averagePerWeek: 700, startDate: '2026-09-24', endDate: '2026-09-30', updatedAt: section(null).updatedAt };
+      monthly.accounts[1].balanceForecast = { ...monthly.accounts[0].balanceForecast, status: 'daily-sufficient', basis: 'daily', estimatedDate: null, renewalDate: null };
       await route.fulfill({ json: monthly });
     });
     const refreshBalances = async () => {
@@ -263,6 +273,10 @@ async function verify(browserType, label, executablePath) {
     assert.deepEqual(await page.locator('.account-1 .account-numbers > div').evaluateAll(elements => elements.map(element => element.className)), ['today-number', 'balance-number']);
     assert.equal(await page.locator('.account-1 .prepaid-number').count(), 0);
     assert.equal(await page.locator('.account-1 .today-number strong').innerText(), '150');
+    assert.match(await page.locator('.account-1 .forecast-summary').innerText(), /23/);
+    assert.match(await page.locator('.account-1 .forecast-summary').innerText(), /700 sol·licituds SMTP/);
+    assert.match(await page.locator('.account-2 .forecast-summary').innerText(), /quota d’avui cobriria/);
+    assert.match(await page.locator('.account-1 .forecast-summary').innerText(), /només SMTP, no tot el consum/);
     for (const width of [320, 375, 390, 430, 760, 761, 1280]) {
       await page.setViewportSize({ width, height: 900 }); await noOverflow(page);
       const left = await page.locator('.account-1').boundingBox(), right = await page.locator('.account-2').boundingBox();
@@ -270,6 +284,10 @@ async function verify(browserType, label, executablePath) {
       if ([390, 1280].includes(width)) await page.locator('.accounts-grid').screenshot({ path: join(directory, `${label}-consistent-cards-${width}.png`) });
     }
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('.accounts-grid').screenshot({ path: join(directory, `${label}-monthly-daily-forecast-390.png`) });
+    monthlyProjectionStatus = 'renews-first'; await refreshBalances();
+    assert.match(await page.locator('.account-1 .forecast-summary').innerText(), /renovació arribaria abans/);
+    monthlyProjectionStatus = 'estimated';
     balanceFixture = { ...balanceFixture, prepaidAvailable: 4781 }; await refreshBalances();
     assert.equal(await page.locator('.account-1 .balance-number strong').innerText(), '1.200', 'Consum prepagament no resta emails del pla');
     assert.equal(await page.locator('.account-1 .today-number strong').innerText(), '150', 'No es reconcilia el saldo restant SMTP');

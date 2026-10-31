@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { activeBalance, smtpMetrics, type AccountSnapshot, type DataSection } from '@brevo-miniapp/contracts';
 import { Chart } from './Chart';
 import { Icon } from './icons';
-import { dateLabel, forecastLabel, metricLabels, number, quotaPresentation, sectionStatus, updatedLabel, zoneLabel } from './presentation';
+import { balanceForecastLabel, dateLabel, forecastLabel, metricLabels, number, quotaPresentation, sectionStatus, updatedLabel, zoneLabel } from './presentation';
 
 function Provenance({ section, timezone, locallyStale }: { section: DataSection<unknown>; timezone: string; locallyStale: boolean }) {
   const status = sectionStatus(section, locallyStale);
@@ -19,6 +19,8 @@ export function AccountCard({ account, locallyStale }: { account: AccountSnapsho
   const balance = activeBalance(quota.data, account.reference?.kind);
   const forecastFresh = !locallyStale && quota.status === 'fresh' && (!account.prepaidForecast || account.prepaidForecast.updatedAt === quota.updatedAt);
   const timezone = smtp.period.timezone;
+  const projected = account.balanceForecast;
+  const projectionFresh = !locallyStale && quota.status === 'fresh' && projected?.updatedAt === quota.updatedAt;
   const selected = period === 'today' ? smtp.today.report : smtp.totals;
   const detailsId = `account-${account.id}-details`;
   const dailyStatus = sectionStatus(smtp.daily, locallyStale);
@@ -44,13 +46,21 @@ export function AccountCard({ account, locallyStale }: { account: AccountSnapsho
     {info.fraction === null && <div className="quota-track quota-placeholder" aria-hidden="true"/>}
     <div className="account-note">{info.note}</div>
     <div className="forecast-summary"><span className="number-label">Esgotament estimat</span>
-      <strong>{forecastLabel(balance.kind, account.prepaidForecast, timezone, forecastFresh)}</strong>
-      <span className="number-source">{balance.kind === 'prepaid' ? 'Orientatiu · segons consum real de crèdits' : 'Sense data d’esgotament calculada'}</span>
+      <strong>{balance.kind === 'prepaid' ? forecastLabel(balance.kind, account.prepaidForecast, timezone, forecastFresh) : balanceForecastLabel(projected, projectionFresh)}</strong>
+      <span className="number-source">{balance.kind === 'prepaid' ? 'Orientatiu · segons consum real de crèdits' : projected && projectionFresh && projected.averagePerWeek !== null ?
+        `${number(projected.averagePerWeek)} sol·licituds SMTP/setmana · ${number(Math.round(projected.averagePerDay!))}/dia` : 'Sense prou dades fresques per estimar'}</span>
+      {balance.kind !== 'prepaid' && <span className="number-source">Orientatiu · només SMTP, no tot el consum</span>}
     </div></div>
     <button type="button" className="expand-button" aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(!open)}>
       <span>{open ? 'Amaga les estadístiques' : 'Estadístiques i evolució'}</span><Icon name="chevron" className={open ? 'is-open' : ''}/>
     </button>
     {open && <div id={detailsId} className="account-details">
+      {balance.kind !== 'prepaid' && projected && <section className="balance-details"><h3>Com es calcula la previsió</h3>
+        <p className="helper">Ritme dels 7 dies complets anteriors: {dateLabel(projected.startDate, true)} — {dateLabel(projected.endDate, true)}.
+          Projecció condicionada al consum SMTP: no inclou campanyes de màrqueting ni equival necessàriament als crèdits facturats. El saldo continua sent el de Brevo, mai un saldo calculat restant enviaments.</p>
+        <p className="helper">{projected.basis === 'monthly' ? `Saldo mensual i reserva prepagament separats.${projected.renewalDate ? ` Renovació indicada per Brevo: ${dateLabel(projected.renewalDate)}; hora exacta no verificada.` : ' Data de renovació no disponible.'}` :
+          'Risc orientatiu per a avui, no una data d’esgotament permanent. La quota es renova diàriament; l’hora exacta no està verificada. El ritme pot canviar segons el dia de la setmana.'}</p>
+      </section>}
       {quota.data?.regime === 'subscription' && <section className="balance-details" aria-label="Imports retornats per Brevo"><h3>Imports retornats per Brevo</h3>
         <dl className="metric-list"><div><dt>Crèdits prepagament</dt><dd>{number(quota.data.prepaidAvailable)}</dd></div>
           <div><dt>{balance.freePrepaid ? 'Entrada de pla · no s’afegeix al prepagament' : 'Emails del pla'}</dt><dd>{number(quota.data.available)}</dd></div></dl>

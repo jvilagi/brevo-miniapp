@@ -37,7 +37,7 @@ test('subscripció i reserva es presenten per separat, sense sumar-les', () => {
 test('subscripció de pagament esgotada: conserva zero i la reserva separada', () => {
   const plan = [{ type: 'subscription', creditsType: 'sendLimit', credits: 0, startDate: '2026-10-01', endDate: '2026-11-01' }, { type: 'payAsYouGo', creditsType: 'sendLimit', credits: 1200 }];
   assert.deepEqual(normalizeQuota({ plan, planVerticals: [{ planCategory: 'Marketing', planType: 'paid', status: 'active' }] }),
-    { regime: 'subscription', available: 0, dailyLimit: null, prepaidAvailable: 1200 });
+    { regime: 'subscription', available: 0, dailyLimit: null, prepaidAvailable: 1200, renewalDate: '2026-11-01' });
   for (const vertical of [{ planCategory: 'Marketing', planType: 'paid', status: 'inactive' },
     { planCategory: 'Marketing', planType: 'free', status: 'active' }, { planCategory: 'Chat', planType: 'paid', status: 'active' }]) {
     assert.deepEqual(normalizeQuota({ plan, planVerticals: [vertical] }), { regime: 'prepaid', available: 1200, dailyLimit: null });

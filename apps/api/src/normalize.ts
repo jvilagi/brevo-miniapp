@@ -43,7 +43,8 @@ export function normalizeQuota(account: unknown): Quota {
     if (monthly?.['creditsType'] === 'sendLimit' && count(monthly['credits']) !== null &&
       (!backup || backup['creditsType'] === 'sendLimit' && count(backup['credits']) !== null) &&
       (count(monthly['credits']) !== 0 || !backup || paidPeriod)) {
-      return { regime: 'subscription', available: count(monthly['credits'])!, dailyLimit: null, prepaidAvailable: backup ? count(backup['credits']) : null };
+      return { regime: 'subscription', available: count(monthly['credits'])!, dailyLimit: null, prepaidAvailable: backup ? count(backup['credits']) : null,
+        ...(start !== null && end !== null && start < end ? { renewalDate: new Date(end).toISOString().slice(0, 10) } : {}) };
     }
   }
   const otherActive = emailPlans.some((plan) => plan?.['type'] !== 'payAsYouGo' && count(plan?.['credits']) !== 0);

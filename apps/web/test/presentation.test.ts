@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chartPoints, elapsedLabel, forecastLabel, number, quotaPresentation, sectionStatus, updatedLabel } from '../src/presentation';
+import { balanceForecastLabel, chartPoints, elapsedLabel, forecastLabel, number, quotaPresentation, sectionStatus, updatedLabel } from '../src/presentation';
+import type { BalanceForecast } from '@brevo-miniapp/contracts';
+
+test('previsió mensual i diària: data, renovació, risc i antiguitat diferenciats', () => {
+  const f: BalanceForecast = { status: 'estimated', basis: 'monthly', source: 'smtp-requests', estimatedDate: '2026-10-25', renewalDate: '2026-11-01', averagePerDay: 100, averagePerWeek: 700, startDate: '2026-10-08', endDate: '2026-10-14', updatedAt: '2026-10-15T10:00:00Z' };
+  assert.match(balanceForecastLabel(f, true), /25/);
+  assert.match(balanceForecastLabel({ ...f, status: 'renews-first' }, true), /renovació arribaria abans/);
+  assert.match(balanceForecastLabel({ ...f, basis: 'daily', status: 'daily-risk' }, true), /quota d’avui/);
+  assert.match(balanceForecastLabel(f, false), /No disponible/);
+});
 
 test('valors desconeguts, zero i format català', () => {
   assert.equal(number(null), '—'); assert.equal(number(undefined), '—'); assert.equal(number(0), '0'); assert.equal(number(8400), '8.400');

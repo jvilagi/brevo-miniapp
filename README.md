@@ -95,7 +95,11 @@ han de viure fora del codi i de la imatge Docker.
 - Previsió orientativa d'esgotament del prepagament: almenys set dies de
   lectures reals del saldo, no una suma d'enviaments SMTP. Historial privat
   xifrat al servidor; abans de tenir prou dades es mostra «Recollint historial».
-  Llindar opcional d'avís en dies, desactivat per defecte. No és caducitat
+  Mensual i diari: projecció condicional amb els set dies complets anteriors
+  SMTP. Mostra data o renovació anterior en mensual, i risc per a avui en
+  diari. No inclou campanyes ni equival al consum facturat de tots els canals;
+  no modifica el saldo ni activa avisos nous.
+  Llindar opcional d'avís en dies per a prepagament, desactivat per defecte. No és caducitat
   dels crèdits ni garantia; recàrregues i interrupcions reinicien l'observació.
 - Un únic fus horari per a tots els comptes. El valor inicial `Etc/GMT-2`
   és GMT+2 fix; verifica el fus de Brevo abans de canviar-lo.
@@ -109,7 +113,7 @@ han de viure fora del codi i de la imatge Docker.
 npm run check
 ```
 
-Comprova tipus, 94 proves (73 API + 21 peticions/presentació/worker), compilació i separació
+Comprova tipus, 102 proves (80 API + 22 peticions/presentació/worker), compilació i separació
 de secrets. Les proves utilitzen dades sintètiques i no contacten amb Brevo.
 També hi ha `npm test`, `npm run typecheck` i `npm run build`.
 

@@ -143,7 +143,7 @@ amb correu desactivat i configuració incompleta. Regles de connexió i
 repetició comunes, desament/prova separats i estat del permís del dispositiu.
 Mateixa paleta i estructura de targetes, sense logotips oficials.
 
-- 21 proves de peticions/presentació/worker: sessió vàlida, límits de temps,
+- 22 proves de peticions/presentació/worker: sessió vàlida, límits de temps,
   cancel·lació, POST sense reintent, temps transcorregut, format català, desconeguts, Free/prepagament/subscripció,
   saldo sense hora de reinici no verificada, escala i buits del gràfic,
   dades antigues i fus horari.
