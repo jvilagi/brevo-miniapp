@@ -13,6 +13,7 @@ import { SettingsFailure, type Workspace } from './workspace.js';
 import { workspaceRoutes } from './workspace-routes.js';
 import { AlertMonitor, BrevoAlertSender, type AlertSender } from './email-alerts.js';
 import { WebPushSender, type PushSender } from './push-alerts.js';
+import { publicCreditsRoutes } from './public-credits.js';
 
 export interface AppOptions {
   serveWeb?: boolean;
@@ -57,6 +58,9 @@ export async function buildApp(options: AppOptions = {}) {
     '2': options.privateConfig?.accounts.find((account) => account.id === '2')?.name ?? 'Compte 2',
   };
   const workspace = options.workspace;
+  publicCreditsRoutes(app, () => (workspace ? workspace.accounts() : options.privateConfig?.accounts ?? []).map(account => ({
+    id: account.id, apiKey: account.apiKey, plan: workspace?.account(account.id).reference.kind ?? 'auto',
+  })), options.quotaReader);
   if (workspace) {
     const client = options.brevoClient ?? new BrevoClient();
     const monitor = new AlertMonitor(workspace, options.quotaReader ?? (async () => []), options.alertSender ?? new BrevoAlertSender(), Date.now,

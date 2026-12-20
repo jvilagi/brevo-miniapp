@@ -16,6 +16,32 @@ const browser = await chromium.launch({ headless: true,
 });
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const publicResponse = await context.request.get(`${origin}/api/public/credits`, { headers: { Origin: 'https://widget.example.test' } });
+  assert.equal(publicResponse.status(), 200);
+  assert.equal(publicResponse.headers()['access-control-allow-origin'], '*');
+  assert.equal(publicResponse.headers()['access-control-allow-credentials'], undefined);
+  assert.equal(publicResponse.headers()['cache-control'], 'no-store');
+  const credits = await publicResponse.json();
+  assert.deepEqual(Object.keys(credits), ['accounts']);
+  for (const account of credits.accounts) {
+    assert.deepEqual(Object.keys(account).sort(), ['id', 'credits', 'quota', 'balance_type', 'status', 'updated_at'].sort());
+    assert(['fresh', 'unavailable'].includes(account.status));
+    assert(account.credits === null || Number.isSafeInteger(account.credits) && account.credits >= 0);
+  }
+  for (const [method, path] of [
+    ['GET', '/api/accounts'], ['GET', '/api/settings/accounts'], ['GET', '/api/workspace'], ['GET', '/api/workspace/accounts/1/senders'],
+    ['POST', '/api/auth/password'], ['POST', '/api/settings/accounts'], ['POST', '/api/workspace/accounts'],
+    ['POST', '/api/workspace/accounts/1'], ['POST', '/api/workspace/accounts/1/disconnect'], ['POST', '/api/workspace/order'],
+    ['POST', '/api/workspace/alerts'], ['POST', '/api/workspace/alerts/test'], ['POST', '/api/workspace/push/key'],
+    ['POST', '/api/workspace/push/subscribe'], ['POST', '/api/workspace/push/unsubscribe'],
+  ]) {
+    const response = await context.request.fetch(`${origin}${path}`, { method,
+      headers: { Origin: origin, 'X-App-Request': '1' }, ...(method === 'POST' ? { data: {} } : {}),
+    });
+    assert.equal(response.status(), 401, path);
+    assert.equal(response.headers()['access-control-allow-origin'], undefined, path);
+    assert.equal(response.headers()['cache-control'], 'no-store', path);
+  }
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -78,6 +104,6 @@ try {
     return true;
   }), 'Recuperació i API excloses de la cache');
   assert.deepEqual(errors, []);
-  console.info('Desplegament HTTPS: accés privat, manifest, icones, service worker, offline estàtic i represa correctes.');
+  console.info('Desplegament HTTPS: crèdits públics amb CORS, 15 rutes privades protegides, manifest, icones, service worker, offline estàtic i represa correctes.');
   await context.close();
 } finally { await browser.close(); }

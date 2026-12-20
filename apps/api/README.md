@@ -26,7 +26,7 @@ consum ni activen Free quan s'esgota un saldo prepagament.
   hash abans de canviar l'estat en memòria; èxit revoca totes les sessions.
   Error d'escriptura conserva contrasenya i sessions; mai exposa el camí.
 - Els POST d'accés exigeixen `Origin` igual a `PUBLIC_ORIGIN` i
-  `X-App-Request: 1`. No hi ha CORS ni confiança en l'Host del client.
+  `X-App-Request: 1`. No hi ha CORS en aquestes rutes ni confiança en l'Host del client.
 - Cookie HttpOnly, SameSite Strict, caducitat absoluta de set dies,
   Secure i prefix `__Host-` en producció. Sessions aleatòries signades;
   el servidor desa només el digest del token en memòria. Login rota
@@ -52,6 +52,58 @@ no per a rèpliques múltiples ni edicions externes concurrents del hash.
 Si no hi ha escriptura configurada, el canvi retorna `503`.
 
 Referència de seguretat: [OWASP, canvi de contrasenya](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#change-password-feature).
+
+## Crèdits públics per a widgets
+
+`GET /api/public/credits` és accessible per HTTPS sense sessió, contrasenya
+ni token. Publica el saldo actiu de **tots els comptes connectats**, inclosos
+els afegits posteriorment. Els IDs es corresponen amb la resposta privada
+de comptes; no s'exposen noms, correus, claus, informes ni configuració d'avisos.
+Exemple sintètic:
+
+```json
+{
+  "accounts": [
+    {
+      "id": "1",
+      "credits": 1234,
+      "quota": null,
+      "balance_type": "subscription",
+      "status": "fresh",
+      "updated_at": "2026-12-01T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+`credits` és el saldo actiu real seleccionat amb la mateixa lògica que
+les targetes: `subscription`, `prepaid` o `free`. No suma la reserva al
+pla ni dedueix imports dels enviaments. `quota` és 300 només per al saldo
+Free diari; és `null` quan no es coneix una quota total fiable. La referència
+manual no s'utilitza com a quota real. `updated_at` és la data de la lectura
+de Brevo, no de la petició del widget.
+
+Reutilitza `AccountsService.quotas()` i la seva cache, només GET de
+`/v3/account`; no consulta SMTP ni màrqueting. Una cache addicional de
+3 minuts agrupa peticions simultànies i és comuna a tots els clients.
+Els errors es retenen 1 minut. Dada antiga, desconeguda o de més de
+5 minuts: `credits`, `quota` i `updated_at` nuls, `balance_type: "unknown"`
+i `status: "unavailable"`; mai zero inventat. Amb error parcial hi ha
+`200` i estat per compte; sense comptes connectats, `accounts: []`.
+Sense servei disponible o amb canvi de configuració durant la lectura,
+`503` amb `{"error":"CREDITS_UNAVAILABLE"}`. Canviar claus, referència o
+comptes invalida la cache. No s'admeten paràmetres de consulta.
+
+CORS `Access-Control-Allow-Origin: *` només per aquesta ruta exacta;
+mètodes GET/HEAD i preflight OPTIONS, sense credencials CORS. No s'admeten
+escriptures. La cache és només al servidor: HTTP continua `no-store`,
+sense persistència al worker, navegador o CDN. El widget ha de consultar
+com a màxim un cop cada 3 minuts i tractar `null` com a indisponible.
+
+```bash
+curl --fail https://el-teu-domini/api/public/credits
+curl -i -H 'Origin: https://widget.example.com' https://el-teu-domini/api/public/credits
+```
 
 ## Noms dels comptes (compatibilitat)
 

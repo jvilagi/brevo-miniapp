@@ -1,6 +1,6 @@
 # Estat del projecte
 
-Actualització: 2026-10-31, Europe/Madrid.
+Actualització: 2026-12-20, Europe/Madrid.
 
 ## Implementat
 
@@ -35,7 +35,7 @@ Exclusions de secrets reforçades per a Git, Docker i empaquetat.
 
 ## Verificació i pendents
 
-102 proves, tipus, compilació i separació de secrets. Proves Chrome amb
+110 proves, tipus, compilació i separació de secrets. Proves Chrome amb
 dades sintètiques: amplades 320–1280, accés, errors, gràfic, logout,
 offline, represa i canvi de versió. Passos de configuració privada
 comprovats sense sobreescriure fitxers existents.
@@ -647,3 +647,26 @@ en una tasca específica, no s'ha executat `npm audit fix` ni s'ha garantit
 absència d'explotabilitat. Vegeu els avisos oficials de
 [Vite](https://github.com/vitejs/vite/security/advisories) i
 [Fastify](https://github.com/fastify/fastify/security/advisories).
+
+## Endpoint públic de saldo per a widgets
+
+2026-12-20: implementació i desplegament autoritzats amb Sol / High.
+Documentació oficial de `GET /v3/account` revisada i quotes reals
+contrastades en només lectura abans d'implementar, sense payloads complets
+ni informació privada en aquest document.
+
+`GET /api/public/credits` sense autenticació, només projecció dels saldos
+actius dels comptes connectats, identificats per ID. Quota total només
+quan és coneguda; cap suma de saldos ni descompte local. Sense noms,
+correus, claus, informes o avisos. Cache addicional de 3 minuts amb
+reutilització concurrent; errors 1 minut, dades de més de 5 minuts
+indisponibles amb `null`. Canvis de comptes, claus i referència invaliden
+la cache. CORS limitat a aquesta ruta, GET/HEAD/OPTIONS; rutes privades
+conserven sessió i protecció d'origen. HTTP `no-store` i worker estàtic.
+
+110 proves locals (88 API + 22 web), tipus, build i separació de secrets
+superats. Proves específiques de cache, errors, zeros, antiguitat, referència
+Free amb prepagament, canvis concurrents, CORS i autenticació. Cap emissor
+real d'avisos executat durant les proves. Dependències sense canvis;
+continua pendent la revisió dels avisos de seguretat de dependències.
+Publicació i desplegament pendents de completar en aquesta tasca.

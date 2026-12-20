@@ -84,6 +84,16 @@ export interface AccountSnapshot {
 }
 
 export interface AccountsResponse { generatedAt: string; accounts: AccountSnapshot[] }
+export interface PublicCreditsResponse {
+  accounts: Array<{
+    id: string;
+    credits: number | null;
+    quota: number | null;
+    balance_type: 'free' | 'prepaid' | 'subscription' | 'unknown';
+    status: 'fresh' | 'unavailable';
+    updated_at: string | null;
+  }>;
+}
 export interface SessionResponse { authenticated: boolean; configured: boolean }
 export type AccountNames = Record<'1' | '2', string>;
 export interface AccountSettings { names: AccountNames }

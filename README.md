@@ -60,6 +60,11 @@ han de viure fora del codi i de la imatge Docker.
   una recuperació de contrasenya oblidada; vegeu la guia d'instal·lació.
 - Memòria cau de dades de 60 segons al servidor; errors parcials i dades
   antigues identificades, fins a 15 minuts. Una dada absent no és zero.
+- Widget extern: `GET /api/public/credits`, sense sessió ni tokens, publica
+  el saldo actiu dels comptes connectats, amb ID i data, sense noms ni claus.
+  Cache al servidor de 3 minuts, CORS limitat a aquesta ruta i dades absents
+  com a `null`. La resta de dades i configuració continuen autenticades.
+  [Format i límits](apps/api/README.md#crèdits-públics-per-a-widgets).
 - «Configuració» permet connectar fins a 25 comptes, canviar-ne nom,
   icona i color, ordenar-los i desconnectar-los només de la MiniApp.
   El pla i el volum contractat manuals són una referència per als avisos,
@@ -113,7 +118,7 @@ han de viure fora del codi i de la imatge Docker.
 npm run check
 ```
 
-Comprova tipus, 102 proves (80 API + 22 peticions/presentació/worker), compilació i separació
+Comprova tipus, 110 proves (88 API + 22 peticions/presentació/worker), compilació i separació
 de secrets. Les proves utilitzen dades sintètiques i no contacten amb Brevo.
 També hi ha `npm test`, `npm run typecheck` i `npm run build`.
 

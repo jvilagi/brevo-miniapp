@@ -36,6 +36,11 @@ i està implementada; criteris i verificació a [`design.md`](design.md).
 - PWA amb manifest standalone, icones 192/512, apple-touch-icon,
   espais segurs i service worker només per a recursos estàtics.
 - Respostes autenticades excloses de memòria cau persistent al navegador.
+- Excepció pública de lectura per a widgets: `/api/public/credits`, sense
+  sessió ni tokens, amb CORS limitat a aquesta ruta i cache de 3 minuts al
+  servidor. Retorna només IDs, saldo actiu, quota coneguda, tipus i dates.
+  Reutilitza quotes i selector de saldo existents, sense estadístiques,
+  noms, claus ni suma de reserva. [Contracte](../apps/api/README.md#crèdits-públics-per-a-widgets).
 
 ## Base executable implementada
 
@@ -45,7 +50,7 @@ En desenvolupament Vite usa el port 5174 i
 redirigeix `/api` al backend local del port 3000; el servidor compilat
 serveix conjuntament HTML, recursos i API.
 
-Hi ha 80 proves de backend: accés privat, sessions, canvi persistent de contrasenya,
+Hi ha 88 proves de backend: accés privat, sessions, canvi persistent de contrasenya,
 límit d'intents, errors públics,
 fitxers privats, memòria cau HTTP i de dades, configuració, quotes,
 mètriques desconegudes, períodes i errors parcials. Les sessions i
@@ -323,7 +328,7 @@ canviar-ho exigeix definir explícitament proxies de confiança.
 
 ## Verificació
 
-102 proves de càlculs, accés, configuració, avisos, previsió, peticions, presentació i worker; comprovació de tipus, aïllament
+110 proves de càlculs, accés, configuració, avisos, previsió, peticions, presentació i worker; comprovació de tipus, aïllament
 de secrets, errors parcials i compilació. Proves Chrome de UI i PWA
 amb dades sintètiques, inclosa l'arrencada amb sessió bloquejada. HTTPS públic comprovat amb worker, offline i
 represa; lectura real dels dos comptes des del contenidor de producció.

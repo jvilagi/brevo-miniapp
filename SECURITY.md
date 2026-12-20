@@ -22,6 +22,14 @@ Producció requereix HTTPS, origen explícit i accés privat. No utilitzis
 el servidor de desenvolupament com a servei públic. Els fitxers privats
 requereixen permisos restringits; el worker només desa recursos estàtics.
 
+Excepció intencionada per a widgets: `GET /api/public/credits` publica
+els IDs, saldos actius, tipus de saldo, quota coneguda i dates de tots
+els comptes connectats, sense autenticació. CORS obert només en aquesta
+ruta, amb cache en memòria i sense mètodes d'escriptura. Qualsevol persona
+que conegui l'URL en pot llegir aquests saldos. No publica noms, correus,
+claus ni configuració; la resta d'endpoints privats manté les proteccions.
+No s'ha de publicar cap token o clau al widget.
+
 Els canvis de contrasenya requereixen sessió i contrasenya actual, amb
 protecció d'origen i límit d'intents. `access/password.json` és també
 privat: conté el hash actual i preval sobre l'inicial. Protegeix-lo en

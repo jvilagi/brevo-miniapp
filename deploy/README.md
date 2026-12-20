@@ -129,8 +129,11 @@ DEPLOY_CHECK_ORIGIN=https://el-teu-domini node scripts/check-deployed.mjs
 
 La segona comanda requereix Playwright i un navegador configurats; vegeu
 [`../apps/web/README.md`](../apps/web/README.md). Comprova login, recursos,
-API protegida, cache estàtica, offline i represa sense contrasenya ni
-consulta dels comptes. Verifica manualment el login i les dades pròpies.
+saldo públic amb CORS, 15 rutes privades protegides, cache estàtica, offline
+i represa sense contrasenya. Consulta només la projecció pública de saldo;
+no fa login ni consulta estadístiques privades. Verifica manualment el login
+i les dades pròpies. La ruta pública publica els saldos de tots els comptes
+connectats: [format i límits](../apps/api/README.md#crèdits-públics-per-a-widgets).
 Cada reinici revoca les sessions; la contrasenya no canvia.
 
 Si una PWA conserva una versió antiga bloquejada a l'arrencada, obre
