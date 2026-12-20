@@ -669,4 +669,37 @@ superats. Proves específiques de cache, errors, zeros, antiguitat, referència
 Free amb prepagament, canvis concurrents, CORS i autenticació. Cap emissor
 real d'avisos executat durant les proves. Dependències sense canvis;
 continua pendent la revisió dels avisos de seguretat de dependències.
-Publicació i desplegament pendents de completar en aquesta tasca.
+
+### Publicació i desplegament verificats
+
+Commit `d1576d3` publicat només a `main`. Clonació nova amb arrel pública
+separada, autoria noreply, 105 fitxers i 529 objectes revisats sense secrets
+coneguts ni patrons privats examinats. Revisió dirigida, no auditoria externa.
+Paquet del commit net, 120 entrades públiques i SHA-256 verificat al servidor.
+
+110 proves, tipus, build i separació de secrets repetits en Linux sense
+xarxa ni secrets. Ajustada la còpia temporal de la prova als permisos de
+l'usuari no administrador; cap canvi addicional al producte. Candidata
+comprovada sense xarxa, configuració real readonly i quotes sintètiques;
+cap monitor ni emissor de notificacions iniciat en la candidata.
+
+Activada la versió `20261220t194334z-3f631ef3`, saludable, uid 1000 i
+arrel readonly, zero reinicis automàtics observats. Comptes, credencials,
+contrasenya, secret de sessió, ajustos i canals preservats mitjançant
+fingerprint abans i després. Push i gate global actius, correu desactivat;
+cap notificació real de prova. Còpia privada, imatge i release anteriors
+conservats; Caddy, DNS i serveis aliens intactes. Reinici de MiniApp:
+sessions revocades, mateixa contrasenya.
+
+`curl` HTTPS sense cookies ni tokens: `200`, JSON real mínim i CORS `*`;
+segona petició amb saldo i timestamp idèntics, preflight `OPTIONS 204`.
+Navegador des d'un origen extern verificat amb CORS i preflight, sense
+credencials. Quinze rutes privades continuen `401`, sense CORS i amb
+`no-store`. Chrome mòbil: login, manifest, icones, worker estàtic, offline,
+represa i recuperació verificats. Resultats reals de saldo exclosos d'aquesta
+documentació. Temporals operatius retirats després de verificar.
+
+La instal·lació actual informa de 7 avisos de dependències: 1 crític de
+Vite, 5 moderats i 1 baix; runtime informa de 6 (5 moderats i 1 baix).
+Vite absent de la imatge runtime, comprovat. Versions sense canvis;
+actualització de dependències pendent en una tasca separada.

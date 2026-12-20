@@ -28,6 +28,18 @@ try {
     assert(['fresh', 'unavailable'].includes(account.status));
     assert(account.credits === null || Number.isSafeInteger(account.credits) && account.credits >= 0);
   }
+  const widget = await context.newPage();
+  await widget.route('https://widget.example.test/', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Widget test</title>' }));
+  await widget.goto('https://widget.example.test/');
+  const crossOrigin = await widget.evaluate(async origin => {
+    const response = await fetch(`${origin}/api/public/credits`, { mode: 'cors', credentials: 'omit' });
+    const body = await response.json();
+    return { status: response.status, keys: Object.keys(body), accounts: body.accounts.length };
+  }, origin);
+  assert.equal(crossOrigin.status, 200);
+  assert.deepEqual(crossOrigin.keys, ['accounts']);
+  assert.equal(crossOrigin.accounts, credits.accounts.length);
+  await widget.close();
   for (const [method, path] of [
     ['GET', '/api/accounts'], ['GET', '/api/settings/accounts'], ['GET', '/api/workspace'], ['GET', '/api/workspace/accounts/1/senders'],
     ['POST', '/api/auth/password'], ['POST', '/api/settings/accounts'], ['POST', '/api/workspace/accounts'],
